@@ -1,0 +1,7 @@
+.env
+node_modules/
+.next/
+__pycache__/
+*.db
+data/
+backend/data/

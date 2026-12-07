@@ -1,0 +1,12 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports: ['127.0.0.1:8000:8000']
+    volumes: [studio-data:/data]
+  web:
+    build: ./frontend
+    ports: ['127.0.0.1:3200:3000']
+    depends_on: [api]
+volumes:
+  studio-data:
