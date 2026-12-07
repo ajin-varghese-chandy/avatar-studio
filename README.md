@@ -13,6 +13,12 @@ A single-user MVP source project, not a deployed or GPU-tested service.
 - Create a RunPod queue-based Serverless endpoint using that image, RTX 3090/A5000 or compatible CUDA GPU, flex workers 0 active / 1 max, 30 minute execution timeout, 5 second idle timeout. Configure `STORAGE_HOST` (exact hostname of signed URLs, no scheme), verification model paths, `LICENSE_APPROVAL=true` only after review. Configure private volume if needed. First invocation may download FaceFusion model assets; pre-cache audited weights in production.
 - Copy endpoint ID and API key into local `.env`; restart compose. The worker only receives URLs served by this app (`/api/files/...`); it never gets filesystem access. Set `STORAGE_HOST` on the worker to the hostname of `PUBLIC_BASE_URL`. Do not expose logs or credentials.
 
+## Connecting RunPod to local storage
+The worker must reach this machine to download the input and upload results. Expose the API over HTTPS and use that hostname in two places:
+1. Start a tunnel: `ngrok http 8000`. Set `PUBLIC_BASE_URL=https://<name>.ngrok-free.dev` in `.env` and restart the API. Free ngrok URLs change on restart; update both settings when they do.
+2. On the RunPod endpoint set `STORAGE_HOST=<name>.ngrok-free.dev` (hostname only, no scheme) — the worker rejects any other host. Also set `LICENSE_APPROVAL=true` and the `YUNET_MODEL` / `SFACE_MODEL` paths after the license audit.
+3. Only loopback ports are published locally; never share the tunnel URL or run this without authentication.
+
 ## Operation
 Add an authorized fictional face, upload MP4/MOV/MKV/WEBM (500 MB, 5 minutes maximum), select enhancement, attest consent, submit. The application polls RunPod every three seconds. Progress/FPS are parsed from FaceFusion CLI progress and sent through the SDK; exact output formatting and whether status surfaces progress must be verified against deployed versions. Privacy scan has independent frame counts and FPS. Cost is an estimate from reported executionTime, not invoice data; excludes startup, idle and storage charges. Original and normalized preview are deleted after one hour from submission once terminal, or manually. Local database and files live on the `studio-data` volume. Outputs remain on disk until deleted manually.
 
